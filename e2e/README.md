@@ -53,6 +53,36 @@ If these are not set, the sign-in and create-account / add-transaction tests tha
 - **create-account.spec.ts** – Navigate to Create Account, fill form, submit, assert we are back on dashboard and the new account name appears.
 - **add-transaction.spec.ts** – Create an account, open account detail, open Add Transaction modal, fill and submit, assert modal closes and the new transaction description appears.
 
+## PWA installability tests
+
+These live in `e2e-pwa/` and use a separate Playwright config
+(`playwright.pwa.config.ts`) because they need a **production** Next.js
+build — `next-pwa` is disabled in dev mode, so the service worker only
+exists when you run `next start`. The config handles this for you.
+
+```bash
+# Full Playwright-based install-readiness suite (manifest HTTP, SW controller,
+# beforeinstallprompt listener, console errors). Builds prod and serves on :3100.
+pnpm test:pwa
+
+# Lighthouse audit of the same installability signals (shells out to
+# `npx lighthouse`, no new devDependency). Start the prod server first, or
+# pass a URL:
+pnpm test:pwa:lighthouse                    # defaults to http://localhost:3100
+pnpm test:pwa:lighthouse http://localhost:3100
+pnpm test:pwa:lighthouse https://piggy-bank-zeta.vercel.app
+```
+
+The static manifest shape is also covered by a Vitest test
+(`tests/pwa.manifest.spec.ts`) that runs as part of `pnpm test`.
+
+Note: the `beforeinstallprompt` spec is tolerant — headless Chromium does
+not always dispatch the event because Chrome's install prompt is gated by
+user-engagement heuristics that a test harness can't fake. The test
+therefore **skips** (does not fail) when the event doesn't fire within
+its timeout, while still asserting the event shape when it does fire.
+Manifest + service-worker readiness are validated unconditionally.
+
 ## Debugging failures
 
 - Run with UI: `pnpm test:e2e:ui` and step through tests.

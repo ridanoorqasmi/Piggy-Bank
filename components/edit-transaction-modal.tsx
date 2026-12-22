@@ -20,11 +20,8 @@ import { Label } from "@/components/ui/label"
 import type { AddTransactionData } from "@/components/add-transaction-modal"
 import { CategoryPicker } from "@/components/category-picker"
 import { toast } from "@/hooks/use-toast"
-import {
-  EXPENSE_CATEGORIES,
-  INCOME_CATEGORIES,
-  resolveCanonicalCategoryName,
-} from "@/constants/categories"
+import { useCategoryCatalog } from "@/contexts/category-context"
+import { isKnownCategoryName } from "@/lib/category-catalog"
 
 interface EditTransactionModalProps {
   transaction: Transaction | null
@@ -51,29 +48,30 @@ export function EditTransactionModal({
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const submitLockRef = useRef(false)
+  const { customCategories, resolveLabel, loading: categoriesLoading } =
+    useCategoryCatalog()
 
   useEffect(() => {
     if (open && transaction) {
       setType(transaction.type)
       setAmount(String(Math.abs(transaction.amount)))
       setCategory(
-        resolveCanonicalCategoryName(transaction.category, transaction.type)
+        resolveLabel(transaction.category, transaction.type)
       )
       setTitle(transaction.description === "—" ? "" : transaction.description)
       setDate(transaction.date)
       setError(null)
       setSubmitting(false)
     }
-  }, [open, transaction])
+  }, [open, transaction, resolveLabel])
 
   useEffect(() => {
-    if (type === "expense" && category && !EXPENSE_CATEGORIES.some((c) => c.name === category)) {
+    if (!open || !transaction || categoriesLoading) return
+    if (type === transaction.type) return
+    if (category && !isKnownCategoryName(category, type, customCategories)) {
       setCategory("")
     }
-    if (type === "income" && category && !INCOME_CATEGORIES.some((c) => c.name === category)) {
-      setCategory("")
-    }
-  }, [type, category])
+  }, [type, category, customCategories, open, transaction, categoriesLoading])
 
   async function handleSubmit() {
     if (!transaction || submitLockRef.current) return

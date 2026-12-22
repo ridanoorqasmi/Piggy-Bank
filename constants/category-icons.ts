@@ -1,0 +1,57 @@
+export const CATEGORY_ICON_KEYS = [
+  "receipt",
+  "home",
+  "cart",
+  "bus",
+  "utensils",
+  "bag",
+  "sparkles",
+  "heart-pulse",
+  "graduation",
+  "briefcase",
+  "clapperboard",
+  "plane",
+  "users",
+  "landmark",
+  "ellipsis",
+  "paw",
+  "gift",
+  "hand-heart",
+  "repeat",
+  "dumbbell",
+  "sofa",
+  "laptop",
+  "shield",
+  "receipt-text",
+  "palette",
+  "wallet",
+  "building",
+  "trending-up",
+  "house",
+  "piggy",
+  "heart",
+  "undo",
+  "percent-badge",
+  "banknote",
+  "award",
+  "book",
+  "tag",
+  "percent",
+  "coffee",
+  "car",
+  "baby",
+  "music",
+  "gamepad",
+  "leaf",
+  "wrench",
+  "phone",
+  "star",
+] as const
+
+export type CategoryIconKey = (typeof CATEGORY_ICON_KEYS)[number]
+
+export const DEFAULT_CATEGORY_ICON: CategoryIconKey = "ellipsis"
+
+export function isCategoryIconKey(value: string): value is CategoryIconKey {
+  return (CATEGORY_ICON_KEYS as readonly string[]).includes(value)
+}

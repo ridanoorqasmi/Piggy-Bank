@@ -20,6 +20,16 @@ export interface Transaction {
   type: "expense" | "income"
 }
 
+export interface CustomCategory {
+  id: string
+  key: string
+  name: string
+  type: "expense" | "income"
+  color: string
+  icon: string
+  archived: boolean
+}
+
 export type Screen =
   | "auth"
   | "dashboard"
@@ -27,4 +37,7 @@ export type Screen =
   | "edit-account"
   | "account-detail"
   | "insights"
+  | "ious"
   | "profile"
+  | "export-data"
+  | "categories"

@@ -17,6 +17,29 @@ describe("EXPENSE_CATEGORIES config", () => {
     const keys = EXPENSE_CATEGORIES.map((c) => c.key)
     expect(new Set(keys).size).toBe(keys.length)
   })
+
+  it("keeps original identifiers and adds the new default expense categories", () => {
+    expect(EXPENSE_CATEGORIES.find((c) => c.key === "bills")?.name).toBe(
+      "Bills & Utilities"
+    )
+    expect(EXPENSE_CATEGORIES.find((c) => c.key === "food_dining")?.name).toBe(
+      "Food & Dining"
+    )
+    for (const name of [
+      "Pets",
+      "Gifts & Celebrations",
+      "Charity / Donations",
+      "Subscriptions",
+      "Fitness & Wellness",
+      "Home & Furniture",
+      "Electronics & Technology",
+      "Insurance",
+      "Taxes & Bank Fees",
+      "Hobbies & Recreation",
+    ]) {
+      expect(EXPENSE_CATEGORIES.some((c) => c.name === name)).toBe(true)
+    }
+  })
 })
 
 describe("INCOME_CATEGORIES config", () => {
@@ -32,6 +55,19 @@ describe("INCOME_CATEGORIES config", () => {
 
   it("maps Salary color for income type", () => {
     expect(getCategoryColor("Salary", "income")).toBe("#4CAF50")
+  })
+
+  it("keeps original identifiers and adds the new default income categories", () => {
+    expect(INCOME_CATEGORIES.find((c) => c.key === "salary")?.name).toBe("Salary")
+    for (const name of [
+      "Bonus / Commission",
+      "Scholarship / Stipend",
+      "Pension / Benefits",
+      "Personal Item Sales",
+      "Interest / Dividends",
+    ]) {
+      expect(INCOME_CATEGORIES.some((c) => c.name === name)).toBe(true)
+    }
   })
 })
 

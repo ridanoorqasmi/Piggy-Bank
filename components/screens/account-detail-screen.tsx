@@ -5,10 +5,11 @@ import { ArrowLeft, Plus, MoreVertical, Pencil, Trash2 } from "lucide-react"
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from "recharts"
 import type { Account, Transaction } from "@/lib/types"
 import { useCurrency } from "@/contexts/currency-context"
+import { useCategoryCatalog } from "@/contexts/category-context"
 import {
-  getCategoryColor,
-  resolveCanonicalCategoryName,
-} from "@/constants/categories"
+  detectInternalTransferIds,
+  isInternalTransfer,
+} from "@/lib/transfer-detection"
 import { calculateAccountFinancials } from "@/lib/account-financials"
 import { TransactionItem } from "@/components/transaction-item"
 import { AddTransactionModal, type AddTransactionData } from "@/components/add-transaction-modal"
@@ -58,6 +59,7 @@ export function AccountDetailScreen({
   onDelete,
 }: AccountDetailScreenProps) {
   const { formatWithSymbol } = useCurrency()
+  const { resolveLabel, getColor } = useCategoryCatalog()
   const [showModal, setShowModal] = useState(false)
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
   const [deleting, setDeleting] = useState(false)
@@ -77,10 +79,11 @@ export function AccountDetailScreen({
     [account, transactions]
   )
 
+  const transferIds = detectInternalTransferIds(transactions)
   const categoryData = accountTransactions
-    .filter((t) => t.type === "expense")
+    .filter((t) => t.type === "expense" && !isInternalTransfer(t, transferIds))
     .reduce<Record<string, number>>((acc, t) => {
-      const label = resolveCanonicalCategoryName(t.category, "expense")
+      const label = resolveLabel(t.category, "expense")
       acc[label] = (acc[label] ?? 0) + Math.abs(t.amount)
       return acc
     }, {})
@@ -88,7 +91,7 @@ export function AccountDetailScreen({
   const pieData = Object.entries(categoryData).map(([name, value]) => ({
     name,
     value,
-    color: getCategoryColor(name, "expense"),
+    color: getColor(name, "expense"),
   }))
 
   return (

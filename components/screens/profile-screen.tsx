@@ -13,9 +13,17 @@ interface ProfileScreenProps {
   user?: User | null
   accounts: Account[]
   onLogout: () => void
+  onExportData?: () => void
+  onCategories?: () => void
 }
 
-export function ProfileScreen({ user, accounts, onLogout }: ProfileScreenProps) {
+export function ProfileScreen({
+  user,
+  accounts,
+  onLogout,
+  onExportData,
+  onCategories,
+}: ProfileScreenProps) {
   const [currencySheetOpen, setCurrencySheetOpen] = useState(false)
   const { symbol, label } = useCurrency()
   const displayName = user?.displayName?.trim() || user?.email?.split("@")[0] || "User"
@@ -80,20 +88,49 @@ export function ProfileScreen({ user, accounts, onLogout }: ProfileScreenProps) 
               <ArrowLeft className="size-4 rotate-180 text-muted-foreground" />
             </span>
           </button>
-          {["Notifications", "Categories", "Export Data"].map((item, i, arr) => (
+          {(
+            [
+              { label: "Notifications", comingSoon: true as const },
+              {
+                label: "Categories",
+                comingSoon: false as const,
+                onClick: onCategories,
+                hint: "Income & expense",
+              },
+              {
+                label: "Export Data",
+                comingSoon: false as const,
+                onClick: onExportData,
+                hint: "PDF reports",
+              },
+            ] as const
+          ).map((item, i, arr) => (
             <button
-              key={item}
-              className={`flex w-full items-center justify-between px-6 py-4 text-sm font-semibold text-foreground transition-colors hover:bg-muted/50 ${
+              key={item.label}
+              type="button"
+              onClick={"onClick" in item ? item.onClick : undefined}
+              disabled={item.comingSoon}
+              className={`flex w-full items-center justify-between px-6 py-4 text-sm font-semibold text-foreground transition-colors hover:bg-muted/50 disabled:cursor-default ${
                 i < arr.length - 1 ? "border-b border-dashed border-border/60" : ""
               }`}
             >
               <span className="flex flex-col items-start gap-0.5">
-                <span>{item}</span>
-                <span className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
-                  Coming soon
-                </span>
+                <span>{item.label}</span>
+                {item.comingSoon ? (
+                  <span className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+                    Coming soon
+                  </span>
+                ) : (
+                  <span className="text-[10px] font-medium uppercase tracking-wider text-primary">
+                    {item.hint}
+                  </span>
+                )}
               </span>
-              <ArrowLeft className="size-4 rotate-180 text-muted-foreground opacity-70" />
+              <ArrowLeft
+                className={`size-4 rotate-180 text-muted-foreground ${
+                  item.comingSoon ? "opacity-70" : ""
+                }`}
+              />
             </button>
           ))}
         </div>

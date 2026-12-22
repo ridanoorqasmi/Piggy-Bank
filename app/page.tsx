@@ -5,6 +5,7 @@ import type { Account, Screen } from "@/lib/types"
 import { useAuth } from "@/hooks/use-auth"
 import { useAccounts } from "@/hooks/use-accounts"
 import { useTransactions } from "@/hooks/use-transactions"
+import { useIous } from "@/hooks/use-ious"
 import { BottomNav } from "@/components/bottom-nav"
 import { AuthScreen } from "@/components/screens/auth-screen"
 import { DashboardScreen } from "@/components/screens/dashboard-screen"
@@ -13,6 +14,9 @@ import { EditAccountScreen } from "@/components/screens/edit-account-screen"
 import { AccountDetailScreen } from "@/components/screens/account-detail-screen"
 import { InsightsScreen } from "@/components/screens/insights-screen"
 import { ProfileScreen } from "@/components/screens/profile-screen"
+import { ExportDataScreen } from "@/components/screens/export-data-screen"
+import { CategoriesScreen } from "@/components/screens/categories-screen"
+import { IousScreen } from "@/components/screens/ious-screen"
 
 export default function Home() {
   const { user, loading, error, setError, signIn, signUp, signOut } = useAuth()
@@ -25,6 +29,16 @@ export default function Home() {
     updateTransaction,
     deleteTransaction,
   } = useTransactions(user?.uid)
+  const {
+    ious,
+    loading: iousLoading,
+    error: iousError,
+    createIou,
+    updateIou,
+    deleteIou,
+    recordRepayment,
+    settleIou,
+  } = useIous(user?.uid)
   const [screen, setScreen] = useState<Screen>("dashboard")
   const [selectedAccount, setSelectedAccount] = useState<Account | null>(null)
 
@@ -58,7 +72,10 @@ export default function Home() {
   }
 
   const showBottomNav =
-    screen === "dashboard" || screen === "insights" || screen === "profile"
+    screen === "dashboard" ||
+    screen === "insights" ||
+    screen === "ious" ||
+    screen === "profile"
 
   return (
     <div className="mx-auto max-w-md">
@@ -123,8 +140,43 @@ export default function Home() {
         <InsightsScreen transactions={transactions} />
       )}
 
+      {screen === "ious" && (
+        <IousScreen
+          ious={ious}
+          loading={iousLoading}
+          error={iousError}
+          onCreate={async (input) => {
+            await createIou(input)
+          }}
+          onUpdate={updateIou}
+          onDelete={deleteIou}
+          onRepay={recordRepayment}
+          onSettle={settleIou}
+        />
+      )}
+
       {screen === "profile" && (
-        <ProfileScreen user={user} accounts={accounts} onLogout={signOut} />
+        <ProfileScreen
+          user={user}
+          accounts={accounts}
+          onLogout={signOut}
+          onExportData={() => setScreen("export-data")}
+          onCategories={() => setScreen("categories")}
+        />
+      )}
+
+      {screen === "categories" && (
+        <CategoriesScreen onBack={() => setScreen("profile")} />
+      )}
+
+      {screen === "export-data" && (
+        <ExportDataScreen
+          user={user}
+          accounts={accounts}
+          transactions={transactions}
+          ious={ious}
+          onBack={() => setScreen("profile")}
+        />
       )}
 
       {showBottomNav && (

@@ -1,10 +1,8 @@
 "use client"
 
 import type { Transaction } from "@/lib/types"
-import {
-  getCategoryColor,
-  resolveCanonicalCategoryName,
-} from "@/constants/categories"
+import { CategoryIcon } from "@/components/category-icon"
+import { useCategoryCatalog } from "@/contexts/category-context"
 import { useCurrency } from "@/contexts/currency-context"
 import { MoreVertical, Pencil, Trash2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -23,26 +21,17 @@ interface TransactionItemProps {
 
 export function TransactionItem({ transaction, onEdit, onDelete }: TransactionItemProps) {
   const { formatWithSymbol } = useCurrency()
-  const categoryLabel = resolveCanonicalCategoryName(
-    transaction.category,
-    transaction.type
-  )
-  const color = getCategoryColor(transaction.category, transaction.type)
+  const { resolveLabel, getColor, getIcon } = useCategoryCatalog()
+  const categoryLabel = resolveLabel(transaction.category, transaction.type)
+  const color = getColor(transaction.category, transaction.type)
+  const icon = getIcon(transaction.category, transaction.type)
   const isExpense = transaction.type === "expense"
   const showMenu = Boolean(onEdit || onDelete)
 
   return (
     <div className="flex items-center justify-between gap-2 py-3" data-testid="transaction-item">
       <div className="flex min-w-0 flex-1 items-center gap-3">
-        <div
-          className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-border"
-          style={{ backgroundColor: `${color}15` }}
-        >
-          <div
-            className="size-2 rounded-full"
-            style={{ backgroundColor: color }}
-          />
-        </div>
+        <CategoryIcon icon={icon} color={color} className="size-9" />
         <div className="min-w-0">
           <p
             data-testid="transaction-title"

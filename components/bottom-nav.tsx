@@ -1,6 +1,6 @@
 "use client"
 
-import { LayoutDashboard, BarChart3, User } from "lucide-react"
+import { LayoutDashboard, BarChart3, Handshake, User } from "lucide-react"
 import type { Screen } from "@/lib/types"
 
 interface BottomNavProps {
@@ -11,6 +11,7 @@ interface BottomNavProps {
 const navItems: { icon: typeof LayoutDashboard; label: string; screen: Screen }[] = [
   { icon: LayoutDashboard, label: "Dashboard", screen: "dashboard" },
   { icon: BarChart3, label: "Insights", screen: "insights" },
+  { icon: Handshake, label: "IOUs", screen: "ious" },
   { icon: User, label: "Profile", screen: "profile" },
 ]
 

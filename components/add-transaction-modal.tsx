@@ -17,10 +17,8 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { CategoryPicker } from "@/components/category-picker"
-import {
-  EXPENSE_CATEGORIES,
-  INCOME_CATEGORIES,
-} from "@/constants/categories"
+import { useCategoryCatalog } from "@/contexts/category-context"
+import { isKnownCategoryName } from "@/lib/category-catalog"
 
 export type AddTransactionData = {
   amount: number
@@ -52,6 +50,7 @@ export function AddTransactionModal({
   const [date, setDate] = useState(today)
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const { customCategories, loading: categoriesLoading } = useCategoryCatalog()
 
   useEffect(() => {
     if (open) {
@@ -65,13 +64,11 @@ export function AddTransactionModal({
   }, [open])
 
   useEffect(() => {
-    if (type === "expense" && category && !EXPENSE_CATEGORIES.some((c) => c.name === category)) {
+    if (categoriesLoading) return
+    if (category && !isKnownCategoryName(category, type, customCategories)) {
       setCategory("")
     }
-    if (type === "income" && category && !INCOME_CATEGORIES.some((c) => c.name === category)) {
-      setCategory("")
-    }
-  }, [type, category])
+  }, [type, category, customCategories, categoriesLoading])
 
   async function handleSubmit() {
     setError(null)

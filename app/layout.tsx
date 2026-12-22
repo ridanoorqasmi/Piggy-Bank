@@ -6,6 +6,7 @@ import { InstallPrompt } from '@/components/install-prompt'
 import { Toaster } from '@/components/ui/toaster'
 import { ActivityTracker } from '@/components/activity-tracker'
 import { CurrencyProvider } from '@/contexts/currency-context'
+import { CategoryProvider } from '@/contexts/category-context'
 import './globals.css'
 
 const _nunito = Nunito({ subsets: ["latin"], variable: "--font-nunito" });
@@ -40,7 +41,9 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={`${_nunito.variable} ${_dmSerif.variable} font-sans antialiased`}>
-        <CurrencyProvider>{children}</CurrencyProvider>
+        <CurrencyProvider>
+          <CategoryProvider>{children}</CategoryProvider>
+        </CurrencyProvider>
         <Toaster />
         <ActivityTracker />
         <PwaRegister />

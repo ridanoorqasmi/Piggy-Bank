@@ -1,4 +1,4 @@
-import type { Account, Transaction } from "./types"
+import type { Account, CustomCategory, Transaction } from "./types"
 import type { DocumentData } from "firebase/firestore"
 import { resolveCanonicalCategoryName } from "@/constants/categories"
 
@@ -29,6 +29,17 @@ export interface FirestoreTransactionDoc {
   amount: number
   type: "expense" | "income"
   date: string
+  createdAt: { seconds: number; nanoseconds: number }
+}
+
+/** Firestore document: users/{uid}/categories/{categoryId} */
+export interface FirestoreCategoryDoc {
+  key: string
+  name: string
+  type: "expense" | "income"
+  color: string
+  icon: string
+  archived: boolean
   createdAt: { seconds: number; nanoseconds: number }
 }
 
@@ -70,6 +81,22 @@ export function mapFirestoreTransactionDoc(
     amount,
     date: d.date,
     type: d.type,
+  }
+}
+
+export function mapFirestoreCategoryDoc(
+  id: string,
+  data: DocumentData | FirestoreCategoryDoc
+): CustomCategory {
+  const d = data as FirestoreCategoryDoc
+  return {
+    id,
+    key: typeof d.key === "string" && d.key ? d.key : id,
+    name: typeof d.name === "string" ? d.name : "",
+    type: d.type === "income" ? "income" : "expense",
+    color: typeof d.color === "string" && d.color ? d.color : "#888888",
+    icon: typeof d.icon === "string" && d.icon ? d.icon : "ellipsis",
+    archived: Boolean(d.archived),
   }
 }
 

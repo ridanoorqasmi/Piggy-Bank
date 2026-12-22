@@ -11,10 +11,11 @@ import {
   ResponsiveContainer,
 } from "recharts"
 import type { Transaction } from "@/lib/types"
+import { useCategoryCatalog } from "@/contexts/category-context"
 import {
-  getCategoryColor,
-  resolveCanonicalCategoryName,
-} from "@/constants/categories"
+  detectInternalTransferIds,
+  isInternalTransfer,
+} from "@/lib/transfer-detection"
 
 interface InsightsScreenProps {
   transactions: Transaction[]
@@ -58,13 +59,17 @@ const renderActiveShape = (props: any) => {
 
 export function InsightsScreen({ transactions }: InsightsScreenProps) {
   const { formatWithSymbol } = useCurrency()
+  const { resolveLabel, getColor } = useCategoryCatalog()
   const [activeIndex, setActiveIndex] = useState<number | null>(null)
 
-  const expenseTransactions = transactions.filter((t) => t.type === "expense")
+  const transferIds = detectInternalTransferIds(transactions)
+  const expenseTransactions = transactions.filter(
+    (t) => t.type === "expense" && !isInternalTransfer(t, transferIds)
+  )
 
   const categoryData = expenseTransactions.reduce<Record<string, number>>(
     (acc, t) => {
-      const label = resolveCanonicalCategoryName(t.category, "expense")
+      const label = resolveLabel(t.category, "expense")
       acc[label] = (acc[label] ?? 0) + Math.abs(t.amount)
       return acc
     },
@@ -74,7 +79,7 @@ export function InsightsScreen({ transactions }: InsightsScreenProps) {
   const pieData = Object.entries(categoryData).map(([name, value]) => ({
     name,
     value,
-    color: getCategoryColor(name, "expense"),
+    color: getColor(name, "expense"),
   }))
 
   const totalSpent = expenseTransactions.reduce((s, t) => s + Math.abs(t.amount), 0)
